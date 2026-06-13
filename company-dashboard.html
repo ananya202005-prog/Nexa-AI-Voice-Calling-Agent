@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard – Nexa AI</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body{background:var(--bg)}
+.co-hero{background:linear-gradient(135deg,var(--purple) 0%,var(--purple-mid) 100%);border-radius:var(--radius);padding:28px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+.co-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.co-logo-big{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.3);overflow:hidden}
+.co-logo-big img{width:100%;height:100%;object-fit:cover}
+.co-hero-info{flex:1;z-index:1}
+.co-hero-name{font-size:22px;font-weight:800;margin-bottom:4px}
+.co-hero-sub{font-size:13px;opacity:.85}
+.co-social-links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.co-social-chip{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:11px;font-weight:600;text-decoration:none;color:#fff;transition:background .2s}
+.co-social-chip:hover{background:rgba(255,255,255,.3)}
+.co-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.co-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;display:flex;align-items:center;gap:12px}
+.co-stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.co-stat-num{font-size:22px;font-weight:800;color:var(--text-1)}
+.co-stat-label{font-size:11px;color:var(--text-3);font-weight:500}
+.call-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:12px}
+.call-row:last-child{border-bottom:none}
+.call-row-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.profile-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+.profile-row:last-child{border-bottom:none}
+.profile-label{color:var(--text-3);font-weight:500}
+.profile-val{color:var(--text-1);font-weight:600;word-break:break-all;text-align:right;max-width:220px}
+.pill-blue{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2)}
+.pill-green{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.2)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="4" height="14" rx="2" fill="#fff"/><rect x="8" y="2" width="4" height="20" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="7" width="4" height="10" rx="2" fill="#fff"/></svg></div>
+    <div><div class="brand-name">Nexa AI</div><div class="brand-sub">Company Portal</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="sidebar-nav-item active" data-page="overview" href="company-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</a>
+    <a class="sidebar-nav-item" href="company-conversations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Conversations</a>
+  </nav>
+  <div style="padding:12px 10px;border-top:1px solid var(--border);margin-top:auto">
+    <a href="index.html" class="sidebar-nav-item" style="margin-bottom:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</a>
+    <div class="sidebar-nav-item" onclick="authLogout()" style="cursor:pointer;color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</div>
+  </div>
+</div>
+
+<div class="company-page">
+  <!-- Hero -->
+  <div class="co-hero" id="coHero">
+    <div class="co-logo-big" id="coLogoBig">N</div>
+    <div class="co-hero-info">
+      <div class="co-hero-name" id="coHeroName">Company Name</div>
+      <div class="co-hero-sub" id="coHeroSub">Loading…</div>
+      <div class="co-social-links" id="coSocialLinks"></div>
+    </div>
+    <div style="z-index:1">
+      <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="openEditProfile()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:5px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row">
+    <div class="co-stat"><div class="co-stat-icon" style="background:var(--purple-light)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg></div><div><div class="co-stat-num" id="totalCoC">0</div><div class="co-stat-label">Total Calls</div></div></div>
+    <div class="co-stat"><div class="co-stat-icon" style="background:var(--green-light)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="co-stat-num" id="successCoC">0</div><div class="co-stat-label">Successful</div></div></div>
+    <div class="co-stat"><div class="co-stat-icon" style="background:var(--red-light)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div><div class="co-stat-num" id="failedCoC">0</div><div class="co-stat-label">Failed</div></div></div>
+    <div class="co-stat"><div class="co-stat-icon" style="background:var(--blue-light)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="co-stat-num" id="avgCoC">—</div><div class="co-stat-label">Avg Duration</div></div></div>
+  </div>
+
+  <div class="co-grid">
+    <!-- LEFT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- VOICE AGENT STATUS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Voice Agent Status</div>
+          <div id="agentStatusBadge" class="pill pill-green">Active</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">
+          <div style="background:var(--surface-2,#f8f9fa);border:1px solid var(--border);border-radius:10px;padding:14px">
+            <div style="font-size:11px;color:var(--text-3);font-weight:600;margin-bottom:6px">ACTIVE CALLS</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span id="liveCallDot" style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 0 3px rgba(16,185,129,.2);animation:blink 1.4s infinite"></span>
+              <span id="activeCallCount" style="font-size:22px;font-weight:800;color:var(--text-1)">0</span>
+              <span style="font-size:11px;color:var(--text-3)">live now</span>
+            </div>
+          </div>
+          <div style="background:var(--surface-2,#f8f9fa);border:1px solid var(--border);border-radius:10px;padding:14px">
+            <div style="font-size:11px;color:var(--text-3);font-weight:600;margin-bottom:6px">KNOWLEDGE SOURCE</div>
+            <div id="knowledgeUrl" style="font-size:12px;color:var(--purple);font-weight:600;word-break:break-all">—</div>
+          </div>
+        </div>
+        <div id="activeCallsList" style="margin-top:12px"></div>
+      </div>
+
+      <!-- BOT MANAGEMENT -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg> Bot Configuration</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--text-3)">Bot Active</span>
+            <label style="position:relative;display:inline-block;width:40px;height:22px">
+              <input type="checkbox" id="botToggle" style="opacity:0;width:0;height:0" checked onchange="toggleBot(this)">
+              <span id="botSlider" style="position:absolute;cursor:pointer;inset:0;background:#7c6af7;border-radius:34px;transition:.3s"><span style="position:absolute;left:3px;bottom:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.3s;transform:translateX(18px)"></span></span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Welcome Message</label>
+            <input class="form-input" id="bot-welcome" placeholder="Hello! This is [Company]. How can I help you today?" style="font-size:13px"/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Voice</label>
+              <select class="form-input" id="bot-voice" style="font-size:13px">
+                <option value="Polly.Amy">Amy (British)</option>
+                <option value="Polly.Joanna">Joanna (US)</option>
+                <option value="Polly.Matthew">Matthew (US)</option>
+                <option value="Polly.Raveena">Raveena (Indian)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Language</label>
+              <select class="form-input" id="bot-lang" style="font-size:13px">
+                <option value="en-IN">English (India)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Knowledge Website URL</label>
+            <input class="form-input" id="bot-website" type="url" placeholder="https://yourcompany.com" style="font-size:13px"/>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Max Response Length (words)</label>
+            <input class="form-input" id="bot-maxlen" type="number" value="60" min="20" max="200" style="font-size:13px"/>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveBotConfig()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:5px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Bot Configuration
+          </button>
+        </div>
+      </div>
+
+      <!-- RECENT CALLS -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg>Recent Calls</div><a href="company-conversations.html" style="font-size:11px;color:var(--purple)">View all →</a></div>
+        <div id="recentCallsList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Company Profile</div></div>
+        <div id="profileDetails"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editProfileModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header"><h2 class="modal-title">Edit Profile</h2><button class="modal-close" onclick="document.getElementById('editProfileModal').style.display='none'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" id="ep-name"/></div>
+      <div class="form-group"><label class="form-label">Industry</label><input class="form-input" id="ep-industry"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Website</label><input class="form-input" id="ep-website" type="url"/></div>
+    <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="ep-phone"/></div>
+    <div style="font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px">Social Links</div>
+    <div class="form-row">
+      <div class="form-row">
+      <div class="form-group"><label class="form-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px;color:#0a66c2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> LinkedIn</label><input class="form-input" id="ep-linkedin"/></div>
+      <div class="form-group"><label class="form-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" style="vertical-align:middle;margin-right:4px"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> Instagram</label><input class="form-input" id="ep-instagram"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="#1877f2" style="vertical-align:middle;margin-right:4px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg> Facebook</label><input class="form-input" id="ep-facebook"/></div>
+      <div class="form-group"><label class="form-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.857L1.254 2.25H8.08l4.253 5.622 5.912-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter / X</label><input class="form-input" id="ep-twitter"/></div>
+    </div>
+    <div class="form-group"><label class="form-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="#ff0000" style="vertical-align:middle;margin-right:4px"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#fff"/></svg> YouTube</label><input class="form-input" id="ep-youtube"/></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="document.getElementById('editProfileModal').style.display='none'">Cancel</button><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let co = getCurrentCompany();
+
+function renderDashboard(){
+  co = getCurrentCompany();
+  if(!co){
+    // Try to load from backend using company_id in session
+    const coId = sessionStorage.getItem('nexa_company_id');
+    const companies = getCompanies();
+    co = companies.find(c=>c.id===coId);
+    if(co){ sessionStorage.setItem('nexa_company',JSON.stringify(co)); }
+    else { authLogout(); return; }
+  }
+
+  // Hero
+  document.getElementById('coHeroName').textContent=co.name;
+  document.getElementById('coHeroSub').textContent=`${co.industry||'Business'} · ${co.website||''}`;
+  if(co.logo){ document.getElementById('coLogoBig').innerHTML=`<img src="${co.logo}"/>`; }
+  else { document.getElementById('coLogoBig').textContent=co.name[0]; }
+
+  // Social chips
+  const socialMap={
+    linkedin:['<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>','LinkedIn'],
+    instagram:['<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>','Instagram'],
+    facebook:['<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>','Facebook'],
+    twitter:['<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.857L1.254 2.25H8.08l4.253 5.622 5.912-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>','Twitter'],
+    youtube:['<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#fff"/></svg>','YouTube']
+  };
+  const chips=Object.entries(co.social||{}).filter(([,v])=>v).map(([k,v])=>`<a class="co-social-chip" href="https://${v}" target="_blank">${socialMap[k][0]} ${socialMap[k][1]}</a>`).join('');
+  document.getElementById('coSocialLinks').innerHTML=chips||'<span style="opacity:.7;font-size:12px">No social links added</span>';
+
+  // Stats
+  const myCalls=getCalls().filter(c=>c.companyId===co.id);
+  const success=myCalls.filter(c=>c.status==='completed');
+  const failed=myCalls.filter(c=>c.status==='failed');
+  const avgSec=success.length?Math.round(success.reduce((a,c)=>a+c.duration,0)/success.length):0;
+  animateCount(document.getElementById('totalCoC'),myCalls.length);
+  animateCount(document.getElementById('successCoC'),success.length);
+  animateCount(document.getElementById('failedCoC'),failed.length);
+  document.getElementById('avgCoC').textContent=fmtDuration(avgSec);
+
+  // Recent calls
+  const convs=getConversations().filter(c=>c.companyId===co.id);
+  document.getElementById('recentCallsList').innerHTML=myCalls.slice(0,6).map(c=>{
+    const icon=c.status==='completed'?`<div class="call-row-icon" style="background:var(--green-light)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>`:`<div class="call-row-icon" style="background:var(--red-light)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>`;
+    const conv=convs.find(cv=>cv.callId===c.id);
+    return `<div class="call-row">${icon}
+      <div style="flex:1"><div style="font-weight:600;color:var(--text-1)">${c.caller}</div><div style="color:var(--text-3);font-size:11px">${fmtDateTime(c.startTime)}</div></div>
+      <div style="text-align:right"><div style="font-weight:600">${fmtDuration(c.duration)}</div>${conv?`<a href="company-conversations.html?callId=${c.id}" style="font-size:10px;color:var(--purple)">View →</a>`:''}</div>
+    </div>`;
+  }).join('')||'<div style="padding:20px;text-align:center;color:var(--text-3);font-size:12px">No calls yet</div>';
+
+  // Bot config
+  const cfg = JSON.parse(localStorage.getItem(`bot_cfg_${co.id}`) || '{}');
+  document.getElementById('bot-welcome').value = cfg.welcome || `Hello! This is ${co.name}. How can I help you today?`;
+  document.getElementById('bot-voice').value = cfg.voice || 'Polly.Raveena';
+  document.getElementById('bot-lang').value = cfg.lang || 'en-IN';
+  document.getElementById('bot-website').value = cfg.website || co.website || '';
+  document.getElementById('bot-maxlen').value = cfg.maxlen || 60;
+  document.getElementById('botToggle').checked = cfg.active !== false;
+  updateBotSlider(cfg.active !== false);
+  document.getElementById('knowledgeUrl').textContent = cfg.website || co.website || 'Not configured';
+
+  // Active calls
+  renderActiveCalls();
+
+  // Profile
+  const pRows=[['Company',co.name],['Industry',co.industry||'—'],['Website',co.website||'—'],['Phone',co.phone||'—'],['Email',co.email],['Status',co.status],['Registered',fmtDate(co.registeredAt)]];
+  document.getElementById('profileDetails').innerHTML=pRows.map(([l,v])=>`<div class="profile-row"><span class="profile-label">${l}</span><span class="profile-val">${v}</span></div>`).join('');
+}
+
+function renderActiveCalls() {
+  const myCalls = getCalls().filter(c => c.companyId === co.id && c.status === 'active');
+  document.getElementById('activeCallCount').textContent = myCalls.length;
+  const dot = document.getElementById('liveCallDot');
+  dot.style.background = myCalls.length > 0 ? '#10b981' : '#94a3b8';
+  dot.style.boxShadow = myCalls.length > 0 ? '0 0 0 3px rgba(16,185,129,.2)' : 'none';
+  dot.style.animation = myCalls.length > 0 ? 'blink 1.4s infinite' : 'none';
+  document.getElementById('agentStatusBadge').textContent = myCalls.length > 0 ? 'On Call' : 'Active';
+  document.getElementById('agentStatusBadge').className = myCalls.length > 0 ? 'pill pill-green' : 'pill pill-blue';
+  document.getElementById('activeCallsList').innerHTML = myCalls.length
+    ? myCalls.map(c => `<div class="call-row"><div class="call-row-icon" style="background:var(--green-light)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg></div><div style="flex:1"><div style="font-weight:600;font-size:12px">${c.caller}</div><div style="font-size:11px;color:var(--text-3)">In progress…</div></div><span class="pill pill-green" style="font-size:10px">Live</span></div>`).join('')
+    : '<div style="padding:12px 0;font-size:12px;color:var(--text-3)">No active calls right now</div>';
+}
+
+function updateBotSlider(active) {
+  const knob = document.querySelector('#botSlider span');
+  const track = document.getElementById('botSlider');
+  if (active) {
+    track.style.background = '#7c6af7';
+    knob.style.transform = 'translateX(18px)';
+  } else {
+    track.style.background = '#cbd5e1';
+    knob.style.transform = 'translateX(0)';
+  }
+}
+
+function toggleBot(el) {
+  updateBotSlider(el.checked);
+  const cfg = JSON.parse(localStorage.getItem(`bot_cfg_${co.id}`) || '{}');
+  cfg.active = el.checked;
+  localStorage.setItem(`bot_cfg_${co.id}`, JSON.stringify(cfg));
+  toast(el.checked ? 'Bot activated' : 'Bot deactivated', el.checked ? 'success' : 'info');
+}
+
+function saveBotConfig() {
+  const cfg = {
+    active: document.getElementById('botToggle').checked,
+    welcome: document.getElementById('bot-welcome').value.trim(),
+    voice: document.getElementById('bot-voice').value,
+    lang: document.getElementById('bot-lang').value,
+    website: document.getElementById('bot-website').value.trim(),
+    maxlen: parseInt(document.getElementById('bot-maxlen').value) || 60,
+  };
+  localStorage.setItem(`bot_cfg_${co.id}`, JSON.stringify(cfg));
+  document.getElementById('knowledgeUrl').textContent = cfg.website || 'Not configured';
+  toast('Bot configuration saved!', 'success');
+}
+
+// Poll active calls every 10s
+setInterval(renderActiveCalls, 10000);
+
+function openEditProfile(){
+  document.getElementById('ep-name').value=co.name;
+  document.getElementById('ep-industry').value=co.industry||'';
+  document.getElementById('ep-website').value=co.website||'';
+  document.getElementById('ep-phone').value=co.phone||'';
+  document.getElementById('ep-linkedin').value=co.social?.linkedin||'';
+  document.getElementById('ep-instagram').value=co.social?.instagram||'';
+  document.getElementById('ep-facebook').value=co.social?.facebook||'';
+  document.getElementById('ep-twitter').value=co.social?.twitter||'';
+  document.getElementById('ep-youtube').value=co.social?.youtube||'';
+  document.getElementById('editProfileModal').style.display='flex';
+}
+
+async function saveProfile(){
+  const data={
+    name:document.getElementById('ep-name').value,
+    industry:document.getElementById('ep-industry').value,
+    website:document.getElementById('ep-website').value,
+    phone:document.getElementById('ep-phone').value,
+    social:{
+      linkedin:document.getElementById('ep-linkedin').value,
+      instagram:document.getElementById('ep-instagram').value,
+      facebook:document.getElementById('ep-facebook').value,
+      twitter:document.getElementById('ep-twitter').value,
+      youtube:document.getElementById('ep-youtube').value,
+    }
+  };
+  const res=await apiUpdateCompany(co.id,data);
+  if(!res.ok){ toast(res.error||'Update failed','error'); return; }
+  // Update session cache
+  Object.assign(co,data);
+  sessionStorage.setItem('nexa_company',JSON.stringify(co));
+  document.getElementById('editProfileModal').style.display='none';
+  toast('Profile updated!','success');
+  renderDashboard();
+}
+
+initApp().then(renderDashboard);
+</script>
+</body>
+</html>

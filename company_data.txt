@@ -1,0 +1,17 @@
+Company Name: B2B Growth Expo
+
+Services:
+- Business networking events
+- Startup partnerships
+- Investor connections
+- Sales growth consulting
+
+Location:
+Mumbai, India
+
+Pricing:
+Basic ticket: ₹999
+Premium ticket: ₹4999
+
+Founder:
+Ritvick Sharma

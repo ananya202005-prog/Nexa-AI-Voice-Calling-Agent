@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Live Calls – Nexa AI Admin</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.calls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.call-meta{font-size:11px;color:var(--admin-text2);display:flex;align-items:center;gap:6px}
+.call-company{font-size:13px;font-weight:700;color:var(--admin-text);margin-bottom:4px}
+.call-number{font-size:12px;color:var(--admin-text2)}
+.call-timer-text{font-size:28px;font-weight:800;color:#fff;letter-spacing:2px;text-align:center;font-variant-numeric:tabular-nums}
+.call-actions{display:flex;gap:8px;margin-top:4px}
+.call-actions a,.call-actions button{flex:1;padding:8px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;border:none}
+.call-act-view{background:rgba(124,106,247,.15);color:var(--purple-mid);text-decoration:none}
+.call-act-view:hover{background:rgba(124,106,247,.25)}
+.call-act-end{background:rgba(239,68,68,.15);color:var(--red)}
+.call-act-end:hover{background:rgba(239,68,68,.25)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--admin-text2)}
+.filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-chip{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--admin-border);color:var(--admin-text2);background:transparent;transition:all .2s}
+.filter-chip.active,.filter-chip:hover{background:rgba(124,106,247,.2);border-color:rgba(124,106,247,.4);color:var(--purple-mid)}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+      <div class="brand-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="4" height="14" rx="2" fill="#fff"/><rect x="8" y="2" width="4" height="20" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="7" width="4" height="10" rx="2" fill="#fff"/></svg></div>
+      <div><div class="admin-brand-name">Nexa AI</div><div class="admin-brand-sub">Admin Panel</div></div>
+    </div>
+    <nav class="admin-nav">
+      <a class="admin-nav-item" href="admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</a>
+      <a class="admin-nav-item active" href="admin-calls.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg>Live Calls</a>
+      <a class="admin-nav-item" href="admin-companies.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Companies</a>
+      <a class="admin-nav-item" href="admin-conversations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Conversations</a>
+    </nav>
+    <div style="padding:12px 10px;border-top:1px solid var(--admin-border)">
+      <a href="index.html" class="admin-nav-item" style="margin-bottom:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Public Site</a>
+      <div class="admin-nav-item" onclick="authLogout()" style="cursor:pointer;color:#ef4444"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</div>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <span class="admin-topbar-title">Live Calls Monitor</span>
+      <span class="pill pill-purple" id="liveCount">● 1 Active</span>
+      <button class="btn btn-ghost btn-sm" style="color:#a78bfa" onclick="addSimCall()">+ Simulate Call</button>
+    </div>
+    <div class="admin-content">
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="filterCalls(this,'all')">All</button>
+        <button class="filter-chip" onclick="filterCalls(this,'active')">● Active</button>
+        <button class="filter-chip" onclick="filterCalls(this,'completed')">Completed</button>
+        <button class="filter-chip" onclick="filterCalls(this,'failed')">Failed</button>
+      </div>
+      <div class="calls-grid" id="callsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+requireAdmin();
+let currentFilter='all';
+const timers={};
+
+function renderCalls(){
+  const calls=getCalls();
+  const filtered=currentFilter==='all'?calls:calls.filter(c=>c.status===currentFilter);
+  const grid=document.getElementById('callsGrid');
+  if(!filtered.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><p style="font-size:32px;margin-bottom:12px">📞</p><p style="font-size:14px;font-weight:600;color:var(--admin-text)">No calls to display</p><p>Adjust the filter or simulate a new call.</p></div>';return;}
+  Object.values(timers).forEach(clearInterval);
+  Object.keys(timers).forEach(k=>delete timers[k]);
+  grid.innerHTML=filtered.map(c=>callCardHTML(c)).join('');
+  filtered.filter(c=>c.status==='active').forEach(c=>{
+    let s=Math.floor((Date.now()-new Date(c.startTime))/1000);
+    timers[c.id]=setInterval(()=>{ s++; const el=document.getElementById('timer-'+c.id); if(el) el.textContent=fmtDuration(s); },1000);
+  });
+  const active=getCalls().filter(c=>c.status==='active');
+  document.getElementById('liveCount').textContent=`● ${active.length} Active`;
+}
+
+function callCardHTML(c){
+  const isActive=c.status==='active';
+  const elapsed=c.status==='active'?Math.floor((Date.now()-new Date(c.startTime))/1000):c.duration;
+  return `
+  <div class="call-card-live ${c.status==='completed'?'ended':''}" id="card-${c.id}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div><div class="call-company">${c.companyName||'Unknown'}</div><div class="call-number">${c.caller}</div></div>
+      ${isActive?`<span class="pill pill-purple" style="animation:pulse 1.4s infinite">● Live</span>`:statusPill(c.status)}
+    </div>
+    ${isActive?`
+    <div class="call-ring" style="margin:12px auto">
+      <div class="ring r1"></div><div class="ring r2"></div>
+      <div class="mic-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg></div>
+    </div>
+    <div class="call-timer-text" id="timer-${c.id}">${fmtDuration(elapsed)}</div>
+    <div style="text-align:center;font-size:11px;color:var(--green);font-weight:500;margin-top:4px">● AI is Speaking…</div>
+    `:`<div class="call-timer-text" style="font-size:22px;margin:8px 0">${fmtDuration(c.duration)}</div>`}
+    <div class="call-meta"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${fmtDateTime(c.startTime)}</div>
+    <div class="call-actions">
+      <a class="call-act-view" href="admin-conversations.html?callId=${c.id}">View Transcript</a>
+      ${isActive?`<button class="call-act-end" onclick="endCall('${c.id}')">End Call</button>`:''}
+    </div>
+  </div>`;
+}
+
+function filterCalls(btn,f){ currentFilter=f; document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderCalls(); }
+
+async function endCall(id){
+  const elapsed=Math.floor((Date.now()-new Date(getCalls().find(c=>c.id===id)?.startTime))/1000);
+  const res = await apiPut(`/calls/${id}`,{status:'completed',duration:elapsed}).catch(()=>null);
+  // Also update local cache
+  const calls=getCalls(); const c=calls.find(x=>x.id===id);
+  if(c){ c.status='completed'; c.duration=elapsed; _calls=calls; }
+  if(timers[id]){clearInterval(timers[id]);delete timers[id];}
+  toast('Call ended','success'); renderCalls();
+}
+
+let simCount=0;
+function addSimCall(){
+  const companies=getCompanies();
+  if(!companies.length){ toast('No companies registered yet','error'); return; }
+  const co=companies[simCount%companies.length]; simCount++;
+  const newCall={
+    id:uid(),companyId:co.id,companyName:co.name,
+    caller:`+91 ${Math.floor(70000+Math.random()*29999)} ${Math.floor(10000+Math.random()*89999)}`,
+    startTime:new Date().toISOString(),duration:0,status:'active'
+  };
+  if(!_calls) _calls=getCalls();
+  _calls.push(newCall);
+  toast('Simulated call added!','info'); renderCalls();
+}
+
+initApp().then(renderCalls);
+setInterval(()=>fetchCalls().then(renderCalls), 8000);
+</script>
+</body>
+</html>
